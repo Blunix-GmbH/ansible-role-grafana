@@ -1,0 +1,35 @@
+- name: install required packages
+  apt:
+    name:
+      - apt-transport-https
+      - software-properties-common
+      - wget
+    state: present
+
+- name: install grafana apt keyring
+  apt_key:
+    url: https://apt.grafana.com/gpg.key
+    state: present
+
+- name: setup grafana repository
+  copy:
+    owner: root
+    group: root
+    mode: 0640
+    dest: /etc/apt/sources.list.d/grafana.list
+    content: "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main"
+
+- name: template /etc/grafana/grafana.ini
+  template:
+    src: templates/etc/grafana/grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+    owner: root
+    group: grafana
+    mode: 0640
+  notify: restart grafana-server
+
+- name: install grafana apt package
+  apt:
+    name: grafana
+    state: present
+  notify: restart grafana-server
